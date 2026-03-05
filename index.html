@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>LOTISSEMENT COTE D'IVOIRE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>Portail des Lotissements</h1>
+    </header>
+
+    <div class="app-body">
+        <aside class="sidebar">
+            <section class="sidebar-section info-parcelle">
+                <h2>Information de la parcelle</h2>
+                <div class="parcelle-demandeur">
+                    <div class="image-demandeur">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236b7280'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Image du demandeur" class="avatar-demandeur" id="avatar-demandeur" />
+                    </div>
+                </div>
+                <div class="detail-panel" id="detail-panel">
+                    <p>Sélectionnez un lotissement sur la carte.</p>
+                </div>
+            </section>
+            <section class="sidebar-section box-modification-parcelle" id="box-modification-parcelle" style="display: none;">
+                <h2>Modification de la parcelle</h2>
+                <form id="form-parcelle-numerisee" class="form-modification-parcelle">
+                    <div class="form-group">
+                        <label for="num-ref">Référence</label>
+                        <input type="text" id="num-ref" name="ref" placeholder="Ex: NUM-1" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-lotissement">Lotissement</label>
+                        <input type="text" id="num-lotissement" name="lotissement" placeholder="Nom du lotissement" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-commune">Commune / Sous-préfecture</label>
+                        <input type="text" id="num-commune" name="commune" placeholder="Commune" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-demandeur">Demandeur</label>
+                        <input type="text" id="num-demandeur" name="demandeur" placeholder="Nom du demandeur" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-statut">Statut</label>
+                        <select id="num-statut" name="statut">
+                            <option value="non_approuve">Non approuvé</option>
+                            <option value="approuve">Approuvé</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="num-ilot">Ilot</label>
+                        <input type="text" id="num-ilot" name="ilot" placeholder="Ilot" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-lot">Lot</label>
+                        <input type="text" id="num-lot" name="lot" placeholder="Lot" />
+                    </div>
+                    <div class="form-group">
+                        <label for="num-remarques">Remarques</label>
+                        <textarea id="num-remarques" name="remarques" rows="2" placeholder="Remarques éventuelles"></textarea>
+                    </div>
+                    <div class="form-actions-modification">
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                        <button type="button" class="btn btn-secondary" id="btn-annuler-modification">Annuler</button>
+                    </div>
+                </form>
+            </section>
+        </aside>
+
+        <div class="map-column">
+            <div class="filter-bar">
+                <form id="geo-search-form" class="filter-form">
+                    <div class="filter-field">
+                        <label for="geo-region">Région</label>
+                        <select id="geo-region" name="region">
+                            <option value="">Toutes les régions</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-departement">Département</label>
+                        <select id="geo-departement" name="departement">
+                            <option value="">Tous</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-sousprefecture">Sous-préfecture</label>
+                        <select id="geo-sousprefecture" name="sousprefecture">
+                            <option value="">Toutes</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-localite">Localité</label>
+                        <select id="geo-localite" name="localite">
+                            <option value="">Toutes</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-lotissement">Lotissement</label>
+                        <select id="geo-lotissement" name="lotissement">
+                            <option value="">Tous</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-ilot">Ilot</label>
+                        <select id="geo-ilot" name="ilot">
+                            <option value="">Tous</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="geo-lot">Lot</label>
+                        <select id="geo-lot" name="lot">
+                            <option value="">Tous</option>
+                        </select>
+                    </div>
+                    <div class="filter-field filter-actions">
+                        <label>&nbsp;</label>
+                        <div class="filter-buttons">
+                            <button type="submit" class="btn btn-primary">Rechercher</button>
+                            <button type="button" class="btn btn-secondary" id="geo-reset-filters">Réinitialiser</button>
+                        </div>
+                    </div>
+                </form>
+                <div class="filter-extra">
+                    <select id="geo-statut" name="statut">
+                        <option value="">Tous les statuts</option>
+                        <option value="approuve">Approuvé</option>
+                        <option value="non_approuve">Non approuvé</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="map-area">
+                <div class="map-toolbar">
+                    <span class="map-title">Carte des lotissements</span>
+                    <div class="digitize-toolbar">
+                        <button type="button" class="btn btn-digitize" id="btn-numeriser" title="Cliquez sur la carte pour ajouter les sommets de la parcelle">
+                            Numériser une parcelle
+                        </button>
+                        <span class="digitize-state" id="digitize-state" style="display: none;">
+                            <span class="digitize-hint" id="digitize-hint">Cliquez sur la carte pour ajouter des points</span>
+                            <button type="button" class="btn btn-primary btn-sm" id="btn-terminer-parcelle">Terminer</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-annuler-parcelle">Annuler</button>
+                        </span>
+                    </div>
+                </div>
+                <div id="map"></div>
+                <div class="map-legend">
+                    <span class="legend-item legend-approuve">Approuvé</span>
+                    <span class="legend-item legend-non_approuve">Non approuvé</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Données géographiques : régions, sous-préfectures, parcelles -->
+    <script src="region.js"></script>
+    <script src="sp.js"></script>
+    <script src="data00.js"></script>
+    <script src="data01.js"></script>
+    <script src="data02.js"></script>
+    <!-- Logique de la plateforme -->
+    <script src="app.js"></script>
+</body>
+
+</html>
